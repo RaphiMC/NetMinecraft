@@ -38,6 +38,7 @@ public class PacketCompressor extends ByteToMessageCodec<ByteBuf> {
 
     private final byte[] deflateBuffer = new byte[8192];
     private Attribute<Integer> thresholdAttribute;
+    private Attribute<Integer> inboundThresholdAttribute;
     private Attribute<PacketRegistry> packetRegistryAttribute;
 
     // only allocated if needed
@@ -48,6 +49,7 @@ public class PacketCompressor extends ByteToMessageCodec<ByteBuf> {
     public void handlerAdded(final ChannelHandlerContext ctx) throws Exception {
         super.handlerAdded(ctx);
         this.thresholdAttribute = ctx.channel().attr(MCPipeline.COMPRESSION_THRESHOLD_ATTRIBUTE_KEY);
+        this.inboundThresholdAttribute = ctx.channel().attr(MCPipeline.INBOUND_COMPRESSION_THRESHOLD_ATTRIBUTE_KEY);
         this.packetRegistryAttribute = ctx.channel().attr(MCPipeline.PACKET_REGISTRY_ATTRIBUTE_KEY);
     }
 
@@ -64,7 +66,8 @@ public class PacketCompressor extends ByteToMessageCodec<ByteBuf> {
 
     @Override
     protected void decode(final ChannelHandlerContext ctx, final ByteBuf in, final List<Object> out) throws Exception {
-        final int threshold = this.thresholdAttribute.get();
+        final Integer inboundThreshold = this.inboundThresholdAttribute.get();
+        final int threshold = inboundThreshold != null ? inboundThreshold : this.thresholdAttribute.get();
         if (threshold < 0) {
             out.add(in.readBytes(in.readableBytes()));
             return;

@@ -29,6 +29,7 @@ import java.util.List;
 public class PacketCryptor extends ByteToMessageCodec<ByteBuf> {
 
     private Attribute<AESEncryption> encryptionAttribute;
+    private Attribute<AESEncryption> inboundEncryptionAttribute;
     private byte[] decryptBuffer = new byte[0];
     private byte[] encryptBuffer = new byte[0];
 
@@ -36,11 +37,13 @@ public class PacketCryptor extends ByteToMessageCodec<ByteBuf> {
     public void handlerAdded(final ChannelHandlerContext ctx) throws Exception {
         super.handlerAdded(ctx);
         this.encryptionAttribute = ctx.channel().attr(MCPipeline.ENCRYPTION_ATTRIBUTE_KEY);
+        this.inboundEncryptionAttribute = ctx.channel().attr(MCPipeline.INBOUND_ENCRYPTION_ATTRIBUTE_KEY);
     }
 
     @Override
     protected void decode(final ChannelHandlerContext ctx, final ByteBuf in, final List<Object> out) throws Exception {
-        final AESEncryption encryption = this.encryptionAttribute.get();
+        final AESEncryption inboundEncryption = this.inboundEncryptionAttribute.get();
+        final AESEncryption encryption = inboundEncryption != null ? inboundEncryption : this.encryptionAttribute.get();
         if (encryption == null) {
             out.add(in.readBytes(in.readableBytes()));
             return;

@@ -24,6 +24,7 @@ import net.raphimc.netminecraft.packet.PacketTypes;
 
 public class S2CLoginHelloPacket implements Packet {
 
+    public long salt;
     public String serverId;
     public byte[] publicKey;
     public byte[] nonce;
@@ -44,12 +45,22 @@ public class S2CLoginHelloPacket implements Packet {
         this.authenticate = authenticate;
     }
 
+    public S2CLoginHelloPacket(final long salt, final String serverId, final byte[] publicKey, final boolean authenticate) {
+        this(serverId, publicKey, null, authenticate);
+        this.salt = salt;
+    }
+
     @Override
     public void read(final ByteBuf byteBuf, final int protocolVersion) {
+        if (protocolVersion >= MCVersion.v26_4) {
+            this.salt = byteBuf.readLong();
+        }
         this.serverId = PacketTypes.readString(byteBuf, 20);
         if (protocolVersion <= MCVersion.v1_7_6) {
             this.publicKey = PacketTypes.readShortByteArray(byteBuf);
             this.nonce = PacketTypes.readShortByteArray(byteBuf);
+        } else if (protocolVersion >= MCVersion.v26_4) {
+            this.publicKey = PacketTypes.readByteArray(byteBuf, 128);
         } else {
             this.publicKey = PacketTypes.readByteArray(byteBuf);
             this.nonce = PacketTypes.readByteArray(byteBuf);
@@ -61,10 +72,15 @@ public class S2CLoginHelloPacket implements Packet {
 
     @Override
     public void write(final ByteBuf byteBuf, final int protocolVersion) {
+        if (protocolVersion >= MCVersion.v26_4) {
+            byteBuf.writeLong(this.salt);
+        }
         PacketTypes.writeString(byteBuf, this.serverId);
         if (protocolVersion <= MCVersion.v1_7_6) {
             PacketTypes.writeShortByteArray(byteBuf, this.publicKey);
             PacketTypes.writeShortByteArray(byteBuf, this.nonce);
+        } else if (protocolVersion >= MCVersion.v26_4) {
+            PacketTypes.writeByteArray(byteBuf, this.publicKey);
         } else {
             PacketTypes.writeByteArray(byteBuf, this.publicKey);
             PacketTypes.writeByteArray(byteBuf, this.nonce);

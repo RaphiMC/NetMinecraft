@@ -43,6 +43,9 @@ public class MCPipeline {
     public static final AttributeKey<Integer> FLUSH_CONSOLIDATION_PPS_THRESHOLD_ATTRIBUTE_KEY = AttributeKey.valueOf("flush-consolidation-pps-threshold");
     public static final AttributeKey<AESEncryption> ENCRYPTION_ATTRIBUTE_KEY = AttributeKey.valueOf("encryption");
     public static final AttributeKey<Integer> COMPRESSION_THRESHOLD_ATTRIBUTE_KEY = AttributeKey.valueOf("compression-threshold");
+    // Optional inbound overrides; null uses the settings above for both directions.
+    public static final AttributeKey<AESEncryption> INBOUND_ENCRYPTION_ATTRIBUTE_KEY = AttributeKey.valueOf("inbound-encryption");
+    public static final AttributeKey<Integer> INBOUND_COMPRESSION_THRESHOLD_ATTRIBUTE_KEY = AttributeKey.valueOf("inbound-compression-threshold");
     public static final AttributeKey<PacketRegistry> PACKET_REGISTRY_ATTRIBUTE_KEY = AttributeKey.valueOf("packet-registry");
 
     // Default handlers

@@ -43,6 +43,11 @@ public class AESEncryption {
         this.outCipher.init(Cipher.ENCRYPT_MODE, key, new IvParameterSpec(key.getEncoded()));
     }
 
+    public AESEncryption(final Cipher inCipher, final Cipher outCipher) {
+        this.inCipher = inCipher;
+        this.outCipher = outCipher;
+    }
+
     public int getDecryptOutputSize(final int length) {
         return this.inCipher.getOutputSize(length);
     }

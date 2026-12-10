@@ -24,6 +24,8 @@ import net.raphimc.netminecraft.packet.PacketTypes;
 
 public class C2SLoginKeyPacket implements Packet {
 
+    public byte[] publicKey;
+
     public byte[] encryptedSecretKey;
     public byte[] encryptedNonce;
 
@@ -46,7 +48,11 @@ public class C2SLoginKeyPacket implements Packet {
 
     @Override
     public void read(final ByteBuf byteBuf, final int protocolVersion) {
-        if (protocolVersion <= MCVersion.v1_7_6) {
+        if (protocolVersion >= MCVersion.v26_4) {
+            this.publicKey = PacketTypes.readByteArray(byteBuf, 128);
+            this.signature = new byte[32];
+            byteBuf.readBytes(this.signature);
+        } else if (protocolVersion <= MCVersion.v1_7_6) {
             this.encryptedSecretKey = PacketTypes.readShortByteArray(byteBuf);
             this.encryptedNonce = PacketTypes.readShortByteArray(byteBuf);
         } else {
@@ -66,7 +72,11 @@ public class C2SLoginKeyPacket implements Packet {
 
     @Override
     public void write(final ByteBuf byteBuf, final int protocolVersion) {
-        if (protocolVersion <= MCVersion.v1_7_6) {
+        if (protocolVersion >= MCVersion.v26_4) {
+            PacketTypes.writeByteArray(byteBuf, this.publicKey);
+            if (this.signature.length != 32) throw new IllegalArgumentException("Signature must be 32 bytes");
+            byteBuf.writeBytes(this.signature);
+        } else if (protocolVersion <= MCVersion.v1_7_6) {
             PacketTypes.writeShortByteArray(byteBuf, this.encryptedSecretKey);
             PacketTypes.writeShortByteArray(byteBuf, this.encryptedNonce);
         } else {

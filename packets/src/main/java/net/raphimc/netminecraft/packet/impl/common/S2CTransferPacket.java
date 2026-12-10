@@ -18,13 +18,18 @@
 package net.raphimc.netminecraft.packet.impl.common;
 
 import io.netty.buffer.ByteBuf;
+import net.raphimc.netminecraft.constants.MCVersion;
 import net.raphimc.netminecraft.packet.Packet;
 import net.raphimc.netminecraft.packet.PacketTypes;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public abstract class S2CTransferPacket implements Packet {
 
     public String host;
     public int port;
+    public Map<String, String> properties = new HashMap<>();
 
     public S2CTransferPacket() {
     }
@@ -38,12 +43,26 @@ public abstract class S2CTransferPacket implements Packet {
     public void read(final ByteBuf byteBuf, final int protocolVersion) {
         this.host = PacketTypes.readString(byteBuf, Short.MAX_VALUE);
         this.port = PacketTypes.readVarInt(byteBuf);
+        if (protocolVersion >= MCVersion.v26_4) {
+            final int count = PacketTypes.readVarInt(byteBuf);
+            this.properties = new HashMap<>();
+            for (int i = 0; i < count; i++) {
+                this.properties.put(PacketTypes.readString(byteBuf, Short.MAX_VALUE), PacketTypes.readString(byteBuf, Short.MAX_VALUE));
+            }
+        }
     }
 
     @Override
     public void write(final ByteBuf byteBuf, final int protocolVersion) {
         PacketTypes.writeString(byteBuf, this.host);
         PacketTypes.writeVarInt(byteBuf, this.port);
+        if (protocolVersion >= MCVersion.v26_4) {
+            PacketTypes.writeVarInt(byteBuf, this.properties.size());
+            for (final Map.Entry<String, String> property : this.properties.entrySet()) {
+                PacketTypes.writeString(byteBuf, property.getKey());
+                PacketTypes.writeString(byteBuf, property.getValue());
+            }
+        }
     }
 
 }

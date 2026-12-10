@@ -44,12 +44,14 @@ public class DefaultPacketRegistry extends PacketRegistryImpl {
         this.registerPacket(MCPackets.C2S_LOGIN_CUSTOM_QUERY_ANSWER, C2SLoginCustomQueryAnswerPacket::new);
         this.registerPacket(MCPackets.C2S_LOGIN_ACKNOWLEDGED, C2SLoginAcknowledgedPacket::new);
         this.registerPacket(MCPackets.C2S_LOGIN_COOKIE_RESPONSE, C2SLoginCookieResponsePacket::new);
+        this.registerPacket(MCPackets.C2S_LOGIN_OPTIONS_APPLIED, C2SLoginOptionsAppliedPacket::new);
         this.registerPacket(MCPackets.S2C_LOGIN_DISCONNECT, S2CLoginDisconnectPacket::new);
         this.registerPacket(MCPackets.S2C_LOGIN_HELLO, S2CLoginHelloPacket::new);
         this.registerPacket(MCPackets.S2C_LOGIN_GAME_PROFILE, S2CLoginGameProfilePacket::new);
         this.registerPacket(MCPackets.S2C_LOGIN_COMPRESSION, S2CLoginCompressionPacket::new);
         this.registerPacket(MCPackets.S2C_LOGIN_CUSTOM_QUERY, S2CLoginCustomQueryPacket::new);
         this.registerPacket(MCPackets.S2C_LOGIN_COOKIE_REQUEST, S2CLoginCookieRequestPacket::new);
+        this.registerPacket(MCPackets.S2C_LOGIN_APPLY_OPTIONS, S2CLoginApplyOptionsPacket::new);
 
         this.registerPacket(MCPackets.C2S_CONFIG_CUSTOM_PAYLOAD, C2SConfigCustomPayloadPacket::new);
         this.registerPacket(MCPackets.C2S_CONFIG_FINISH_CONFIGURATION, C2SConfigFinishConfigurationPacket::new);

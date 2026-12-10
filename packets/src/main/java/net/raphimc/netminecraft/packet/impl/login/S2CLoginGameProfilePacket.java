@@ -38,6 +38,8 @@ public class S2CLoginGameProfilePacket implements Packet {
 
     public UUID sessionId;
 
+    public byte options;
+
     public S2CLoginGameProfilePacket() {
     }
 
@@ -90,6 +92,9 @@ public class S2CLoginGameProfilePacket implements Packet {
         if (protocolVersion >= MCVersion.v26_2) {
             this.sessionId = PacketTypes.readUuid(byteBuf);
         }
+        if (protocolVersion >= MCVersion.v26_4) {
+            this.options = byteBuf.readByte();
+        }
     }
 
     @Override
@@ -118,6 +123,9 @@ public class S2CLoginGameProfilePacket implements Packet {
         }
         if (protocolVersion >= MCVersion.v26_2) {
             PacketTypes.writeUuid(byteBuf, this.sessionId);
+        }
+        if (protocolVersion >= MCVersion.v26_4) {
+            byteBuf.writeByte(this.options);
         }
     }
 

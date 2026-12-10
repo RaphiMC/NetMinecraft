@@ -19,6 +19,7 @@ package net.raphimc.netminecraft.packet.impl.handshaking;
 
 import io.netty.buffer.ByteBuf;
 import net.raphimc.netminecraft.constants.IntendedState;
+import net.raphimc.netminecraft.constants.MCVersion;
 import net.raphimc.netminecraft.packet.Packet;
 import net.raphimc.netminecraft.packet.PacketTypes;
 
@@ -42,7 +43,7 @@ public class C2SHandshakingClientIntentionPacket implements Packet {
     @Override
     public void read(final ByteBuf byteBuf, final int protocolVersion) {
         this.protocolVersion = PacketTypes.readVarInt(byteBuf);
-        this.address = PacketTypes.readString(byteBuf, 255);
+        this.address = PacketTypes.readString(byteBuf, this.protocolVersion >= MCVersion.v26_4 ? 1024 : 255);
         this.port = byteBuf.readUnsignedShort();
         this.intendedState = IntendedState.byId(PacketTypes.readVarInt(byteBuf));
     }
